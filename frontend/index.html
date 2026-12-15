@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101513" />
+    <title>VeloForm | Squat Monitor</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="VeloForm home">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span>VELOFORM</span>
+        </a>
+        <div class="connection"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">Connecting to analysis</span></div>
+      </header>
+
+      <aside class="alert-toast" id="alert-toast" role="alert" aria-live="assertive" hidden>
+        <span class="toast-mark" aria-hidden="true">!</span>
+        <span class="toast-copy"><strong id="alert-title"></strong><span id="alert-message"></span></span>
+        <button class="toast-dismiss" id="alert-dismiss" type="button" aria-label="Dismiss alert">×</button>
+      </aside>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">LIVE MOVEMENT SCREEN</p>
+          <h1 id="page-title">Squat monitor</h1>
+        </div>
+        <p class="intro-note">Form feedback, one rep at a time.</p>
+      </section>
+
+      <nav class="screen-tabs" role="tablist" aria-label="VeloForm workflow">
+        <button class="screen-tab selected" id="input-tab" type="button" role="tab" aria-selected="true" aria-controls="input-screen" data-screen="input"><span class="tab-index">01</span> Input &amp; Upload</button>
+        <button class="screen-tab" id="analysis-tab" type="button" role="tab" aria-selected="false" aria-controls="analysis-screen" data-screen="analysis"><span class="tab-index">02</span> Skeleton &amp; Posture Analysis</button>
+      </nav>
+
+      <section class="screen-panel input-screen" id="input-screen" role="tabpanel" aria-labelledby="input-tab">
+        <header class="screen-heading">
+          <div><p class="eyebrow">SOURCE SETUP</p><h2>Input &amp; Upload</h2></div>
+          <p>Choose a clip, photo, or live camera to start analysis.</p>
+        </header>
+
+        <section class="alert-controls" aria-label="Session and alert controls">
+        <label class="language-control" for="language-select">
+          <span class="control-label">ALERT LANGUAGE</span>
+          <select id="language-select">
+            <option value="en-IN">English</option>
+            <option value="ta-IN">தமிழ் · Tamil</option>
+            <option value="ml-IN">മലയാളം · Malayalam</option>
+            <option value="te-IN">తెలుగు · Telugu</option>
+            <option value="hi-IN">हिन्दी · Hindi</option>
+          </select>
+        </label>
+        <span class="control-divider" aria-hidden="true"></span>
+        <label class="voice-control" for="voice-toggle">
+          <span class="switch-wrap"><input id="voice-toggle" type="checkbox" role="switch" checked /><span class="switch-track"></span></span>
+          <span class="voice-label">Voice alerts <small id="voice-state">On</small></span>
+        </label>
+        <button class="button button-secondary test-voice" id="test-voice" type="button"><span aria-hidden="true">♫</span> Test voice</button>
+        <span class="voice-status" id="voice-status" aria-live="polite"></span>
+          <span class="control-divider settings-divider" aria-hidden="true"></span>
+          <button class="reset-button input-reset" id="reset-button" type="button"><span aria-hidden="true">↻</span> Reset baseline</button>
+        </section>
+
+        <section class="dashboard input-dashboard" aria-label="Media input source">
+        <section class="camera-panel" aria-label="Video input">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">MEDIA SOURCE</p>
+              <h2>Preview &amp; capture</h2>
+            </div>
+            <span class="live-indicator" id="capture-state"><i></i> STANDBY</span>
+          </div>
+          <div class="source-preview-slot" id="input-preview-slot">
+          <div class="video-stage" id="video-stage">
+            <img id="photo-preview" alt="Uploaded exercise pose" />
+            <video id="video" playsinline muted></video>
+            <canvas class="pose-overlay" id="pose-overlay" aria-hidden="true"></canvas>
+            <div class="video-placeholder" id="video-placeholder">
+              <span class="placeholder-icon" aria-hidden="true">＋</span>
+              <strong>Set up your camera</strong>
+              <span>Stand back so your full body is in frame.</span>
+            </div>
+            <div class="frame-corner corner-tl"></div><div class="frame-corner corner-tr"></div>
+            <div class="frame-corner corner-bl"></div><div class="frame-corner corner-br"></div>
+            <span class="feed-tag" id="feed-tag">NO INPUT</span>
+          </div>
+          </div>
+          <div class="source-actions">
+            <button class="button button-primary" id="camera-button" type="button"><span aria-hidden="true">◉</span> Start webcam</button>
+            <label class="button button-secondary upload-button" for="photo-upload"><span aria-hidden="true">▧</span> Upload photo</label>
+            <input id="photo-upload" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden />
+            <button class="button button-secondary" id="reanalyze-photo" type="button" hidden><span aria-hidden="true">↻</span> Re-analyze photo</button>
+            <label class="button button-secondary upload-button" for="video-upload"><span aria-hidden="true">↥</span> Upload video</label>
+            <input id="video-upload" type="file" accept="video/*" hidden />
+            <button class="button button-stop" id="stop-button" type="button" disabled><span aria-hidden="true">■</span> Stop</button>
+          </div>
+          <p class="source-hint" id="source-hint">Allow camera access, or load a squat clip to begin.</p>
+        </section>
+        </section>
+      </section>
+
+      <section class="screen-panel analysis-screen" id="analysis-screen" role="tabpanel" aria-labelledby="analysis-tab" hidden>
+        <header class="screen-heading analysis-screen-heading">
+          <div><p class="eyebrow">LIVE FORM REVIEW</p><h2>Skeleton &amp; Posture Analysis</h2></div>
+          <button class="button button-secondary change-source" id="change-source" type="button"><span aria-hidden="true">←</span> Change input</button>
+        </header>
+        <div class="analysis-layout">
+          <section class="analysis-media-panel" aria-label="Full-body skeleton overlay">
+            <div class="panel-heading">
+              <div><p class="eyebrow">FULL-BODY TRACKING</p><h2>Pose detection</h2></div>
+              <span class="analysis-source-tag" id="analysis-source-tag">NO SOURCE</span>
+            </div>
+            <div class="analysis-preview-slot" id="analysis-preview-slot"></div>
+            <p class="analysis-note">Neutral joints show tracked landmarks; warning markers isolate detected mistakes.</p>
+          </section>
+        <section class="results-panel" aria-label="Form analysis results">
+          <div class="risk-block">
+            <div class="panel-heading compact-heading">
+              <div><p class="eyebrow">CURRENT FORM RISK</p><h2>Risk status</h2></div>
+              <span class="risk-score" id="risk-score">--<small> / 100</small></span>
+            </div>
+            <div class="risk-badge risk-unknown" id="risk-badge" role="status" aria-live="polite">
+              <span class="risk-indicator"></span><span id="risk-label">WAITING FOR INPUT</span>
+            </div>
+            <div class="risk-scale" aria-hidden="true"><span id="risk-fill"></span></div>
+            <div class="scale-labels"><span>LOW</span><span>MODERATE</span><span>HIGH</span></div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-block">
+              <p class="eyebrow">COMPLETED REPS</p>
+              <div class="stat-value" id="rep-count">0</div>
+            </div>
+            <div class="stat-block fatigue-stat">
+              <div class="fatigue-title"><p class="eyebrow">FATIGUE DRIFT</p><span id="fatigue-value">0%</span></div>
+              <div class="fatigue-track" role="progressbar" aria-label="Fatigue drift" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fatigue-track"><span id="fatigue-fill"></span></div>
+              <p class="stat-caption" id="fatigue-caption">Baseline is ready</p>
+            </div>
+          </div>
+
+          <div class="feedback-block">
+            <div class="feedback-icon" aria-hidden="true">!</div>
+            <div><p class="eyebrow">NEXT REP CUE</p><p class="feedback-text" id="feedback-text" aria-live="polite">Start a camera or upload a clip to receive your first cue.</p></div>
+          </div>
+
+        </section>
+        </div>
+
+      <section class="form-guide-grid" aria-label="Problem spot and correct form guide">
+        <article class="problem-card" id="problem-card">
+          <div class="guide-card-heading">
+            <div><p class="eyebrow">LIVE FORM CHECK</p><h2>Detected Mistake Spot</h2></div>
+            <span class="issue-zone-tag" id="issue-zone-tag">WAITING</span>
+          </div>
+          <h3 id="issue-title">Waiting for movement analysis</h3>
+          <div class="issue-detail">
+            <span class="detail-mark consequence-mark" aria-hidden="true">!</span>
+            <div><p class="detail-label">IF IGNORED</p><p id="consequence-text">Start a camera or upload a clip to inspect form and possible strain.</p></div>
+          </div>
+          <div class="issue-detail cue-detail">
+            <span class="detail-mark cue-mark" aria-hidden="true">✓</span>
+            <div><p class="detail-label">SAFE ALIGNMENT CUE</p><p id="correct-cue">Keep a steady tempo and track your knees over your mid-foot.</p></div>
+          </div>
+          <p class="focus-note" id="focus-note">Landmark highlights appear on the video when a pose is detected.</p>
+        </article>
+
+        <article class="reference-card" id="reference-card">
+          <div class="guide-card-heading">
+            <div><p class="eyebrow">CORRECTIVE GUIDE</p><h2>Correct Reference</h2></div>
+            <div class="guide-tools">
+              <button class="guide-toggle" id="guide-toggle" type="button" aria-expanded="false" aria-controls="reference-content"><span id="guide-toggle-label">Show guide</span><span class="guide-toggle-icon" aria-hidden="true">⌄</span></button>
+              <div class="movement-switch" role="group" aria-label="Reference exercise">
+                <button class="movement-option selected" type="button" data-pose="squat" aria-pressed="true">Squat</button>
+                <button class="movement-option" type="button" data-pose="landing" aria-pressed="false">Jump / landing</button>
+              </div>
+            </div>
+          </div>
+          <div class="reference-content" id="reference-content" hidden>
+            <div class="skeleton-stage">
+              <svg class="reference-skeleton" id="reference-skeleton" viewBox="0 0 200 240" role="img" aria-label="Correct squat posture with knees aligned over mid-foot">
+                <defs>
+                  <linearGradient id="figure-limb-shade" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#345746" />
+                    <stop offset=".28" stop-color="#8bc7a2" />
+                    <stop offset=".58" stop-color="#c6ead0" />
+                    <stop offset="1" stop-color="#4f8868" />
+                  </linearGradient>
+                  <linearGradient id="figure-torso-shade" x1="0" y1="0" x2="1" y2=".2">
+                    <stop offset="0" stop-color="#37614d" />
+                    <stop offset=".25" stop-color="#a2d8b2" />
+                    <stop offset=".54" stop-color="#d7f0d7" />
+                    <stop offset="1" stop-color="#528d68" />
+                  </linearGradient>
+                  <radialGradient id="figure-head-shade" cx="35%" cy="28%" r="75%">
+                    <stop offset="0" stop-color="#e5f5e6" />
+                    <stop offset=".42" stop-color="#a8d7b4" />
+                    <stop offset="1" stop-color="#467958" />
+                  </radialGradient>
+                  <filter id="figure-drop-shadow" x="-35%" y="-20%" width="170%" height="155%">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
+                    <feOffset dx="1.5" dy="3" result="offsetblur" />
+                    <feComponentTransfer><feFuncA type="linear" slope=".24" /></feComponentTransfer>
+                    <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+                <ellipse class="figure-ground-shadow" cx="100" cy="224" rx="48" ry="6" />
+                <g class="figure-shadow" filter="url(#figure-drop-shadow)">
+                  <line data-bone="left_shoulder:left_elbow" data-segment="torso fatigue" />
+                  <line data-bone="left_elbow:left_hand" data-segment="torso fatigue" />
+                  <line data-bone="right_shoulder:right_elbow" data-segment="torso fatigue" />
+                  <line data-bone="right_elbow:right_hand" data-segment="torso fatigue" />
+                  <line data-bone="left_hip:left_knee" data-segment="knees fatigue" />
+                  <line data-bone="left_knee:left_ankle" data-segment="knees fatigue" />
+                  <line data-bone="right_hip:right_knee" data-segment="knees fatigue" />
+                  <line data-bone="right_knee:right_ankle" data-segment="knees fatigue" />
+                  <path id="torso-shadow" />
+                </g>
+                <g class="figure-limbs">
+                  <line class="limb-form arm-form" data-bone="left_shoulder:left_elbow" data-segment="torso fatigue" />
+                  <line class="limb-rim arm-rim" data-bone="left_shoulder:left_elbow" />
+                  <line class="limb-form arm-form" data-bone="left_elbow:left_hand" data-segment="torso fatigue" />
+                  <line class="limb-rim arm-rim" data-bone="left_elbow:left_hand" />
+                  <line class="limb-form arm-form" data-bone="right_shoulder:right_elbow" data-segment="torso fatigue" />
+                  <line class="limb-rim arm-rim" data-bone="right_shoulder:right_elbow" />
+                  <line class="limb-form arm-form" data-bone="right_elbow:right_hand" data-segment="torso fatigue" />
+                  <line class="limb-rim arm-rim" data-bone="right_elbow:right_hand" />
+                  <line class="limb-form leg-form" data-bone="left_hip:left_knee" data-segment="knees fatigue" />
+                  <line class="limb-rim leg-rim" data-bone="left_hip:left_knee" />
+                  <line class="limb-form leg-form" data-bone="left_knee:left_ankle" data-segment="knees fatigue" />
+                  <line class="limb-rim leg-rim" data-bone="left_knee:left_ankle" />
+                  <line class="limb-form leg-form" data-bone="right_hip:right_knee" data-segment="knees fatigue" />
+                  <line class="limb-rim leg-rim" data-bone="right_hip:right_knee" />
+                  <line class="limb-form leg-form" data-bone="right_knee:right_ankle" data-segment="knees fatigue" />
+                  <line class="limb-rim leg-rim" data-bone="right_knee:right_ankle" />
+                  <line class="limb-form foot-form" data-bone="left_ankle:left_toe" data-segment="knees" />
+                  <line class="limb-form foot-form" data-bone="right_ankle:right_toe" data-segment="knees" />
+                </g>
+                <path class="figure-torso" id="torso-shape" data-segment="torso fatigue" />
+                <path class="figure-torso-rim" id="torso-rim" />
+                <path class="figure-neck" id="neck-shape" />
+                <circle class="figure-head" data-joint="head" r="13" />
+                <ellipse class="figure-head-glint" id="head-glint" rx="3.4" ry="7.2" />
+                <g class="figure-joints">
+                  <circle class="joint-halo" data-joint="left_shoulder" r="8" /><circle class="joint-core" data-joint="left_shoulder" r="5" />
+                  <circle class="joint-halo" data-joint="right_shoulder" r="8" /><circle class="joint-core" data-joint="right_shoulder" r="5" />
+                  <circle class="joint-halo" data-joint="left_hip" r="9" /><circle class="joint-core" data-joint="left_hip" r="5.5" />
+                  <circle class="joint-halo" data-joint="right_hip" r="9" /><circle class="joint-core" data-joint="right_hip" r="5.5" />
+                  <circle class="joint-halo knee-halo" data-joint="left_knee" r="10" /><circle class="joint-core knee-core" data-joint="left_knee" r="6.5" />
+                  <circle class="joint-halo knee-halo" data-joint="right_knee" r="10" /><circle class="joint-core knee-core" data-joint="right_knee" r="6.5" />
+                  <circle class="joint-halo" data-joint="left_ankle" r="7" /><circle class="joint-core" data-joint="left_ankle" r="4" />
+                  <circle class="joint-halo" data-joint="right_ankle" r="7" /><circle class="joint-core" data-joint="right_ankle" r="4" />
+                  <circle class="joint-halo" data-joint="left_elbow" r="7" /><circle class="joint-core" data-joint="left_elbow" r="4" />
+                  <circle class="joint-halo" data-joint="right_elbow" r="7" /><circle class="joint-core" data-joint="right_elbow" r="4" />
+                </g>
+                <line class="alignment-line" data-bone="left_knee:left_toe" />
+                <line class="alignment-line" data-bone="right_knee:right_toe" />
+              </svg>
+              <div class="guide-caption"><span class="alignment-dot"></span><span id="guide-caption">Knees follow the mid-foot line; chest stays tall.</span></div>
+            </div>
+            <div class="how-to-fix">
+              <p class="eyebrow">HOW TO FIX</p>
+              <ol id="how-to-fix-list"><li>Keep your chest tall and core braced.</li><li>Track your knees over the center of your feet.</li></ol>
+            </div>
+          </div>
+        </article>
+        <article class="reference-video-card" aria-labelledby="reference-video-title">
+          <div class="guide-card-heading">
+            <div><p class="eyebrow">SAFE MOVEMENT EXAMPLE</p><h2 id="reference-video-title">Correct Form Reference Video</h2></div>
+          </div>
+          <form class="reference-url-form" id="reference-url-form">
+            <label for="reference-url">YouTube link</label>
+            <div class="reference-url-row">
+              <input id="reference-url" type="url" inputmode="url" placeholder="Paste a YouTube link" autocomplete="url" />
+              <button class="button button-secondary" type="submit">Load</button>
+            </div>
+          </form>
+          <div class="reference-media-stage" id="reference-media-stage">
+            <video id="reference-video" controls playsinline preload="metadata" hidden></video>
+            <iframe id="reference-youtube" title="Correct squat form video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen hidden></iframe>
+            <div class="reference-video-placeholder" id="reference-video-placeholder">
+              <span class="reference-play-mark" aria-hidden="true">▶</span>
+              <strong>Safe squat reference</strong>
+              <span>Brace gently, sit hips back, track knees over mid-foot, and rise with control.</span>
+            </div>
+          </div>
+          <div class="reference-video-actions">
+            <label class="button button-secondary reference-upload-button" for="reference-video-upload">Upload local clip</label>
+            <input id="reference-video-upload" type="file" accept="video/*" hidden />
+            <a id="reference-youtube-fallback" class="reference-youtube-fallback" target="_blank" rel="noopener noreferrer" hidden>Open video on YouTube</a>
+          </div>
+          <p class="reference-video-status" id="reference-video-status" role="status" aria-live="polite">Default guidance is ready. A local clip works offline.</p>
+        </article>
+      </section>
+
+      <section class="wellness-section" aria-labelledby="wellness-title">
+        <article class="wellness-card">
+          <div class="wellness-heading">
+            <div>
+              <p class="eyebrow">EVERYDAY TRAINING</p>
+              <h2 id="wellness-title">Daily Fitness &amp; Recovery Tips</h2>
+              <p class="wellness-intro">Small, repeatable sessions add up. Choose a focus that fits your day.</p>
+            </div>
+            <div class="goal-switch" role="group" aria-label="Daily fitness goal">
+              <button class="goal-option selected" type="button" data-goal="general" aria-pressed="true">General Fitness</button>
+              <button class="goal-option" type="button" data-goal="strength" aria-pressed="false">Strength &amp; Form</button>
+              <button class="goal-option" type="button" data-goal="mobility" aria-pressed="false">Mobility &amp; Recovery</button>
+            </div>
+          </div>
+          <div class="wellness-target" aria-live="polite">
+            <span class="target-marker" aria-hidden="true">↗</span>
+            <div><p class="detail-label" id="wellness-focus-label">GENERAL FITNESS</p><p class="wellness-duration" id="wellness-duration">Aim for 30 minutes of moderate movement on most days.</p><p class="wellness-volume" id="wellness-volume">A flexible weekly target is 150-300 minutes of moderate aerobic activity, plus strength work at least 2 days a week.</p></div>
+          </div>
+          <div class="wellness-tips" aria-label="Safe training habits">
+            <div><span class="tip-number">01</span><p><strong>Warm up</strong> with 5-10 minutes of easy movement before harder work.</p></div>
+            <div><span class="tip-number">02</span><p><strong>Build gradually.</strong> Add time, repetitions, or load in small steps.</p></div>
+            <div><span class="tip-number">03</span><p><strong>Respect fatigue.</strong> If your form slips or a joint feels uncomfortable, ease off or rest.</p></div>
+            <div><span class="tip-number">04</span><p><strong>Recover well.</strong> Drink fluids as needed and alternate demanding sessions with easier days.</p></div>
+          </div>
+          <p class="wellness-note">General fitness information only. Adjust activity to your experience, ability, and how you feel.</p>
+        </article>
+      </section>
+      </section>
+
+      <footer class="footer-note"><span>VELOFORM</span><span>Movement screening is informational, not a medical diagnosis.</span></footer>
+    </main>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+flask
+flask-cors
+opencv-python
+mediapipe
+scikit-learn
+numpy
+joblib
+gTTS
