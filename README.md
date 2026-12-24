@@ -7,7 +7,7 @@ VeloForm is a zero-build squat-form demo with live webcam, video, and photo anal
 Install the backend packages and run the Flask API:
 
 ```powershell
-python -m pip install -r backend\requirements.txt
+install python -m pip install -r backend\requirements.txt
 python backend\app.py
 ```
 
